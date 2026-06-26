@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keuangan Pribadi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div class="app-container">
+
+    <header>
+      <div class="header-title">
+        <h1>Dasbor</h1>
+        <div class="datetime">
+          <span id="current-day">Memuat tanggal...</span>
+          <span>•</span>
+          <span id="current-time">00:00:00</span>
+        </div>
+      </div>
+      <button id="theme-toggle" class="btn-icon">🌙</button>
+    </header>
+
+    <main>
+      <section class="card balance-card">
+        <h2>Total Saldo</h2>
+        <h1 class="amount" id="total-balance">Rp 0</h1>
+      </section>
+
+      <section class="pockets-section">
+        <div class="pockets-header">
+          <h2>Kantong Saya</h2>
+          <button id="btn-add-pocket" class="btn-primary">+ Kantong</button>
+        </div>
+        <div id="pockets-list" class="pockets-list"></div>
+      </section>
+
+      <section class="history-section">
+        <div class="history-header toggle-header" id="toggle-history">
+          <h2>Riwayat Terakhir</h2>
+          <span id="history-icon-arrow">▼</span>
+        </div>
+        <div id="history-wrapper" class="history-wrapper hidden">
+          <div id="history-list" class="history-list scrollable"></div>
+        </div>
+      </section>
+
+      <section class="chart-section">
+        <h2>Alokasi Dana</h2>
+        <div class="card chart-card">
+          <canvas id="balance-chart"></canvas>
+        </div>
+      </section>
+    </main>
+
+  </div>
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Kantong Baru</h3>
+      <input type="text" id="input-name" placeholder="Nama (Misal: Modal Usaha)">
+      <input type="number" id="input-balance" placeholder="Saldo Awal (Rp)">
+      <div class="modal-actions">
+        <button id="btn-cancel" class="btn-text">Batal</button>
+        <button id="btn-save" class="btn-primary">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
