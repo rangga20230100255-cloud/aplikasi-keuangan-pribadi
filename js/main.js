@@ -152,7 +152,7 @@ const recordHistory = (title, type, amount, pocketName) => {
   renderHistory();
 };
 
-// Modal Buka/Tutup
+// Modal Buka/Tutup (Untuk Kantong Baru)
 btnAddPocket.addEventListener('click', () => modal.classList.remove('hidden'));
 btnCancel.addEventListener('click', () => {
   modal.classList.add('hidden');
@@ -177,46 +177,112 @@ btnSave.addEventListener('click', () => {
   }
 });
 
-// Hapus Kantong
+// ==========================================
+// KUMPULAN FUNGSI MODAL CUSTOM (HAPUS, EDIT, TAMBAH)
+// ==========================================
+
+// --- 1. FUNGSI HAPUS KANTONG ---
+let indexKantongYangDihapus = null;
+
 const deletePocket = (index) => {
+  indexKantongYangDihapus = index;
   const pocketName = pockets[index].name;
-  if (confirm(`Yakin ingin menghapus kantong ${pocketName}? Seluruh riwayatnya juga akan terhapus.`)) {
-    pockets.splice(index, 1);
-    historyData = historyData.filter(history => history.pocketName !== pocketName);
-    saveToLocalStorage();
-    renderPockets();
-    renderHistory();
-  }
+
+  document.getElementById("teksJudulHapus").innerText = `Yakin ingin menghapus kantong ${pocketName}?`;
+  document.getElementById("modalHapusKantong").style.display = "flex";
 };
 
-// Edit Total Saldo
-const editPocket = (index) => {
-  const oldBalance = pockets[index].balance;
-  const pocketName = pockets[index].name;
-  const newBalance = prompt(`Ubah TOTAL saldo untuk ${pocketName}:`, oldBalance);
+const tutupModalHapus = () => {
+  document.getElementById("modalHapusKantong").style.display = "none";
+  indexKantongYangDihapus = null;
+};
 
-  if (newBalance !== null && newBalance.trim() !== '' && !isNaN(newBalance)) {
-    const parsedBalance = parseInt(newBalance);
+const konfirmasiHapus = () => {
+  if (indexKantongYangDihapus === null) return;
+  const pocketName = pockets[indexKantongYangDihapus].name;
+
+  pockets.splice(indexKantongYangDihapus, 1);
+  historyData = historyData.filter(history => history.pocketName !== pocketName);
+
+  saveToLocalStorage();
+  renderPockets();
+  renderHistory();
+
+  tutupModalHapus();
+};
+
+// --- 2. FUNGSI EDIT TOTAL SALDO ---
+let indexKantongYangDiedit = null;
+
+const editPocket = (index) => {
+  indexKantongYangDiedit = index;
+  const pocketName = pockets[index].name;
+  const oldBalance = pockets[index].balance;
+
+  document.getElementById("teksJudulEdit").innerText = `Ubah TOTAL saldo untuk ${pocketName}:`;
+  document.getElementById("inputSaldoBaru").value = oldBalance;
+  document.getElementById("modalEditKantong").style.display = "flex";
+};
+
+const tutupModalEdit = () => {
+  document.getElementById("modalEditKantong").style.display = "none";
+  indexKantongYangDiedit = null;
+};
+
+const simpanEditKantong = () => {
+  if (indexKantongYangDiedit === null) return;
+
+  const newBalanceStr = document.getElementById("inputSaldoBaru").value;
+
+  if (newBalanceStr.trim() !== '' && !isNaN(newBalanceStr)) {
+    const parsedBalance = parseInt(newBalanceStr);
+    const oldBalance = pockets[indexKantongYangDiedit].balance;
+    const pocketName = pockets[indexKantongYangDiedit].name;
     const diff = parsedBalance - oldBalance;
+
     if (diff !== 0) {
-      pockets[index].balance = parsedBalance;
+      pockets[indexKantongYangDiedit].balance = parsedBalance;
+
       if (diff > 0) recordHistory(`Koreksi Saldo (+): ${pocketName}`, 'in', diff, pocketName);
       else recordHistory(`Koreksi Saldo (-): ${pocketName}`, 'out', Math.abs(diff), pocketName);
+
       saveToLocalStorage();
       renderPockets();
     }
   }
+
+  tutupModalEdit();
 };
 
-// Tambah Saldo Saja
-const addBalance = (index) => {
-  const pocketName = pockets[index].name;
-  const amountToAdd = prompt(`Masukkan nominal saldo yang ingin DITAMBAHKAN ke kantong ${pocketName}:`, "0");
+// --- 3. FUNGSI TAMBAH SALDO ---
+let indexKantongYangDitambah = null;
 
-  if (amountToAdd !== null && amountToAdd.trim() !== '' && !isNaN(amountToAdd)) {
-    const parsedAmount = parseInt(amountToAdd);
+const addBalance = (index) => {
+  indexKantongYangDitambah = index;
+  const pocketName = pockets[index].name;
+
+  document.getElementById("teksJudulTambah").innerText = `Masukkan nominal saldo yang ingin DITAMBAHKAN ke kantong ${pocketName}:`;
+  document.getElementById("inputSaldoTambah").value = "";
+  document.getElementById("modalTambahSaldo").style.display = "flex";
+};
+
+const tutupModalTambah = () => {
+  document.getElementById("modalTambahSaldo").style.display = "none";
+  indexKantongYangDitambah = null;
+};
+
+const simpanTambahSaldo = () => {
+  if (indexKantongYangDitambah === null) return;
+
+  const amountStr = document.getElementById("inputSaldoTambah").value;
+
+  if (amountStr.trim() !== '' && !isNaN(amountStr)) {
+    const parsedAmount = parseInt(amountStr);
+
     if (parsedAmount > 0) {
-      pockets[index].balance += parsedAmount;
+      const pocketName = pockets[indexKantongYangDitambah].name;
+      pockets[indexKantongYangDitambah].balance += parsedAmount;
+
       recordHistory(`Setor Saldo: ${pocketName}`, 'in', parsedAmount, pocketName);
       saveToLocalStorage();
       renderPockets();
@@ -224,7 +290,13 @@ const addBalance = (index) => {
       alert("Harap masukkan angka positif untuk menambah saldo.");
     }
   }
+
+  tutupModalTambah();
 };
+
+// ==========================================
+// 6. RENDER DATA KE LAYAR
+// ==========================================
 
 // Render Kantong (Otomatis panggil grafik)
 function renderPockets() {
@@ -309,6 +381,111 @@ function renderHistory() {
         `;
     historyList.appendChild(card);
   });
+}
+// ==========================================
+// KUMPULAN FUNGSI TRANSAKSI UTAMA (FAB)
+// ==========================================
+
+let jenisTransaksi = ''; // Menyimpan tipe transaksi: 'in' (pemasukan) atau 'out' (pengeluaran)
+
+// Animasi buka/tutup tombol
+function toggleFab() {
+  document.getElementById('fabOptions').classList.toggle('show');
+  document.getElementById('fabMain').classList.toggle('rotate');
+}
+
+// Buka Pop-up Transaksi
+function bukaModalTransaksi(jenis) {
+  jenisTransaksi = jenis;
+
+  // Tutup dulu tombol animasinya
+  toggleFab();
+
+  // Atur judul dan warna pop-up
+  const judul = document.getElementById('judulTransaksi');
+  if (jenis === 'in') {
+    judul.innerText = 'Pemasukan Baru';
+    judul.style.color = '#4CAF50'; // Hijau
+  } else {
+    judul.innerText = 'Pengeluaran Baru';
+    judul.style.color = '#f44336'; // Merah
+  }
+
+  // Isi daftar kantong secara dinamis ke dropdown (Select)
+  const selectKantong = document.getElementById('pilihKantong');
+  selectKantong.innerHTML = ''; // Kosongkan dulu
+
+  if (pockets.length === 0) {
+    alert("Kamu belum membuat kantong sama sekali! Buat kantong terlebih dahulu.");
+    return;
+  }
+
+  pockets.forEach((pocket, index) => {
+    const option = document.createElement('option');
+    option.value = index;
+    option.text = `${pocket.name} (Saldo: ${formatRp(pocket.balance)})`;
+    selectKantong.appendChild(option);
+  });
+
+  // Reset isi inputan
+  document.getElementById('inputNominalTransaksi').value = '';
+  document.getElementById('inputKeteranganTransaksi').value = '';
+
+  // Tampilkan pop-up
+  document.getElementById('modalTransaksi').style.display = 'flex';
+}
+
+// Tutup Pop-up Transaksi
+function tutupModalTransaksi() {
+  document.getElementById('modalTransaksi').style.display = 'none';
+}
+
+// Simpan data transaksi dan potong/tambah kantong
+function simpanTransaksi() {
+  const indexKantong = document.getElementById('pilihKantong').value;
+  const nominalStr = document.getElementById('inputNominalTransaksi').value;
+  let keterangan = document.getElementById('inputKeteranganTransaksi').value.trim();
+
+  // Validasi input nominal
+  if (nominalStr === '' || isNaN(nominalStr)) {
+    alert("Nominal tidak boleh kosong!");
+    return;
+  }
+
+  const nominal = parseInt(nominalStr);
+  if (nominal <= 0) {
+    alert("Masukkan angka yang lebih besar dari 0!");
+    return;
+  }
+
+  const pocket = pockets[indexKantong];
+
+  // Jika keterangan kosong, beri default
+  if (keterangan === '') {
+    keterangan = jenisTransaksi === 'in' ? 'Pemasukan' : 'Pengeluaran';
+  }
+
+  // Logika perhitungan
+  if (jenisTransaksi === 'in') {
+    // Pemasukan: Tambah saldo kantong
+    pocket.balance += nominal;
+    recordHistory(keterangan, 'in', nominal, pocket.name);
+  } else {
+    // Pengeluaran: Kurangi saldo kantong
+    if (pocket.balance < nominal) {
+      // Peringatan jika saldo tidak cukup (tapi tetap diizinkan tembus jika dipaksa)
+      if (!confirm(`Saldo di kantong ${pocket.name} tidak cukup! Tetap lanjutkan? (Saldo akan menjadi minus)`)) {
+        return; // Batal simpan
+      }
+    }
+    pocket.balance -= nominal;
+    recordHistory(keterangan, 'out', nominal, pocket.name);
+  }
+
+  // Simpan dan update layar
+  saveToLocalStorage();
+  renderPockets();
+  tutupModalTransaksi();
 }
 
 // Jalankan saat web dibuka
