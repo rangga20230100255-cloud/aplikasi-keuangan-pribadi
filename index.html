@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Keuangan Pribadi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +16,9 @@
 
     <header>
       <div class="header-title">
-        <h1>Dasbor</h1>
+        <h1>KeuanganKu</h1>
         <div class="datetime">
-          <span id="current-day">Memuat tanggal...</span>
+          <span id="current-day">Memuat...</span>
           <span>•</span>
           <span id="current-time">00:00:00</span>
         </div>
@@ -26,44 +26,172 @@
       <button id="theme-toggle" class="btn-icon">🌙</button>
     </header>
 
-    <main>
-      <section class="card balance-card">
-        <h2>Total Saldo</h2>
-        <h1 class="amount" id="total-balance">Rp 0</h1>
-      </section>
+    <main id="main-content">
+      <div id="view-dashboard" class="view-section active">
+        <section class="card balance-card">
+          <div class="balance-header">
+            <h2>Total Saldo</h2>
+            <button id="toggle-balance-btn" class="btn-icon-small" title="Sembunyikan Saldo">
+              <svg id="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eye-closed" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                </path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <h1 class="amount" id="total-balance">Rp 0</h1>
+        </section>
 
-      <section class="pockets-section">
+        <section class="pockets-section">
+          <div class="pockets-header">
+            <h2>Kantong Saya</h2>
+            <button class="btn-primary" onclick="openModal('add')">+ Kantong</button>
+          </div>
+          <div id="pockets-list" class="pockets-list"></div>
+        </section>
+
+        <section class="chart-section">
+          <h2>Alokasi Dana</h2>
+          <div class="card chart-card">
+            <canvas id="balance-chart"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-history" class="view-section hidden">
+        <div class="view-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <h2>Semua Riwayat Transaksi</h2>
+          <button class="btn-primary" onclick="openRekapModal()"
+            style="font-size: 12px; padding: 6px 12px; display: flex; align-items: center; gap: 4px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" style="width:14px;height:14px;">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg> Rekap
+          </button>
+        </div>
+        <div id="full-history-list" class="history-list" style="margin-top: 16px;"></div>
+        <section class="reports-section" id="reports-section" style="margin-top: 24px; display: none;">
+          <div class="pockets-header">
+            <h2>File Rekap Tersimpan</h2>
+          </div>
+          <div id="reports-list" class="pockets-list"></div>
+        </section>
+      </div>
+
+      <div id="view-cashflow" class="view-section hidden">
+        <div class="view-header">
+          <h2>Grafik Arus Kas</h2>
+        </div>
+        <section class="card chart-card-line">
+          <div class="scroll-x custom-scrollbar">
+            <div class="chart-inner-line">
+              <canvas id="cashflow-line-chart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-accounts" class="view-section hidden">
         <div class="pockets-header">
-          <h2>Kantong Saya</h2>
-          <button id="btn-add-pocket" class="btn-primary">+ Kantong</button>
+          <h2>Data Rekening & E-Wallet</h2>
+          <button class="btn-primary" onclick="openAccountModal('add')">+ Data</button>
         </div>
-        <div id="pockets-list" class="pockets-list"></div>
-      </section>
-
-      <section class="history-section">
-        <div class="history-header toggle-header" id="toggle-history">
-          <h2>Riwayat Terakhir</h2>
-          <span id="history-icon-arrow">▼</span>
-        </div>
-        <div id="history-wrapper" class="history-wrapper hidden">
-          <div id="history-list" class="history-list scrollable"></div>
-        </div>
-      </section>
-
-      <section class="chart-section">
-        <h2>Alokasi Dana</h2>
-        <div class="card chart-card">
-          <canvas id="balance-chart"></canvas>
-        </div>
-      </section>
+        <div id="accounts-list" class="pockets-list"></div>
+      </div>
     </main>
 
+    <nav class="bottom-nav">
+      <button id="nav-dashboard" class="nav-item active" onclick="switchView('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9"></rect>
+          <rect x="14" y="3" width="7" height="5"></rect>
+          <rect x="14" y="12" width="7" height="9"></rect>
+          <rect x="3" y="16" width="7" height="5"></rect>
+        </svg>
+        <span>Dasbor</span>
+      </button>
+
+      <button id="nav-history" class="nav-item" onclick="switchView('history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Riwayat</span>
+      </button>
+
+      <div class="nav-item-center">
+        <button id="btn-center-trans" class="btn-fab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <button id="nav-cashflow" class="nav-item" onclick="switchView('cashflow')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span>Arus Kas</span>
+      </button>
+
+      <button id="nav-accounts" class="nav-item" onclick="switchView('accounts')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+        <span>Rekening</span>
+      </button>
+    </nav>
   </div>
+
+  <div id="modal-transaction" class="modal hidden">
+    <div class="modal-content">
+      <h3 style="text-align: center; margin-bottom: 8px;">Catat Transaksi</h3>
+      <div class="trans-toggle-group">
+        <input type="radio" id="trans-in" name="trans-type" value="in">
+        <label for="trans-in" class="toggle-btn in-btn">Pemasukan</label>
+        <input type="radio" id="trans-out" name="trans-type" value="out" checked>
+        <label for="trans-out" class="toggle-btn out-btn">Pengeluaran</label>
+      </div>
+      <div id="trans-input-container" style="display: flex; flex-direction: column; gap: 16px;">
+        <select id="trans-pocket-select" class="custom-select">
+          <option value="" disabled selected>Pilih Kantong...</option>
+        </select>
+        <input type="text" id="trans-title" placeholder="Keterangan (Misal: Beli Kopi)">
+        <input type="number" id="trans-amount" placeholder="Nominal (Rp)">
+      </div>
+      <p id="trans-error-msg"
+        style="color: #ff4d4d; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; min-height: 18px;">
+      </p>
+      <div class="modal-actions" style="justify-content: space-between; margin-top: 16px;">
+        <button id="btn-trans-cancel" class="btn-text" style="width: 40%;">Batal</button>
+        <button id="btn-trans-save" class="btn-primary" style="width: 55%;">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal" class="modal hidden">
     <div class="modal-content">
-      <h3>Kantong Baru</h3>
-      <input type="text" id="input-name" placeholder="Nama (Misal: Modal Usaha)">
-      <input type="number" id="input-balance" placeholder="Saldo Awal (Rp)">
+      <h3 id="modal-title">Kantong Baru</h3>
+      <div id="modal-input-container">
+        <input type="text" id="input-name" placeholder="Nama Kantong">
+        <input type="number" id="input-balance" placeholder="Saldo (Rp)">
+      </div>
       <div class="modal-actions">
         <button id="btn-cancel" class="btn-text">Batal</button>
         <button id="btn-save" class="btn-primary">Simpan</button>
@@ -71,84 +199,88 @@
     </div>
   </div>
 
-  <!-- Pop-up Edit Saldo Kantong -->
-  <div id="modalEditKantong" class="modal-overlay" style="display: none;">
+  <div id="modal-account" class="modal hidden">
     <div class="modal-content">
-      <h3 id="teksJudulEdit">Ubah TOTAL saldo untuk pribadi:</h3>
-      <input type="number" id="inputSaldoBaru" class="modal-input" placeholder="Masukkan jumlah saldo">
-
-      <div class="modal-actions">
-        <button onclick="simpanEditKantong()" class="btn-simpan">Simpan</button>
-        <button onclick="tutupModalEdit()" class="btn-batal">Batal</button>
+      <h3 id="modal-acc-title">Data Rekening</h3>
+      <div id="modal-acc-input-container" style="display: flex; flex-direction: column; gap: 16px;">
+        <input type="text" id="acc-bank" placeholder="Bank/E-Wallet (Misal: BCA, Dana)">
+        <input type="text" id="acc-number" placeholder="Nomor Rekening / HP">
+        <input type="text" id="acc-name" placeholder="Atas Nama (Misal: Rangga)">
+      </div>
+      <p id="acc-error-msg"
+        style="color: #ff4d4d; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; min-height: 18px;">
+      </p>
+      <div class="modal-actions" style="justify-content: space-between; margin-top: 16px;">
+        <button id="btn-acc-cancel" class="btn-text" style="width: 40%;">Batal</button>
+        <button id="btn-acc-save" class="btn-primary" style="width: 55%;">Simpan</button>
       </div>
     </div>
   </div>
 
-  <div id="modalTambahSaldo" class="modal-overlay" style="display: none;">
+  <div id="modal-history" class="modal hidden">
     <div class="modal-content">
-      <h3 id="teksJudulTambah">Masukkan nominal saldo:</h3>
-      <input type="number" id="inputSaldoTambah" class="modal-input" placeholder="0">
-
-      <div class="modal-actions">
-        <button onclick="simpanTambahSaldo()" class="btn-simpan">Tambah</button>
-        <button onclick="tutupModalTambah()" class="btn-batal">Batal</button>
+      <h3 id="modal-hist-title">Edit Riwayat</h3>
+      <div id="modal-hist-input-container" style="display: flex; flex-direction: column; gap: 16px;">
+        <input type="text" id="hist-title" placeholder="Keterangan Transaksi">
+        <input type="number" id="hist-amount" placeholder="Nominal (Rp)">
+      </div>
+      <p id="hist-error-msg"
+        style="color: #ff4d4d; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; min-height: 18px;">
+      </p>
+      <div class="modal-actions" style="justify-content: space-between; margin-top: 16px;">
+        <button id="btn-hist-cancel" class="btn-text" style="width: 40%;">Batal</button>
+        <button id="btn-hist-save" class="btn-primary" style="width: 55%;">Simpan</button>
       </div>
     </div>
   </div>
 
-  <div id="modalHapusKantong" class="modal-overlay" style="display: none;">
+  <div id="modal-rekap" class="modal hidden">
     <div class="modal-content">
-      <h3 id="teksJudulHapus">Yakin ingin menghapus kantong?</h3>
-      <p style="margin-bottom: 15px; font-size: 14px; opacity: 0.8;">Seluruh riwayatnya juga akan terhapus.</p>
+      <h3 style="text-align: center; margin-bottom: 16px;">Rekap Transaksi (Excel)</h3>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <label style="font-size: 13px; opacity: 0.7; margin-bottom: 6px; display: block;">Pilih Periode:</label>
+          <select id="rekap-periode" class="custom-select">
+            <option value="harian">Harian (Hari Ini)</option>
+            <option value="mingguan">Mingguan (7 Hari Terakhir)</option>
+            <option value="bulanan">Bulanan (Bulan Ini)</option>
+            <option value="semua">Semua Waktu</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 13px; opacity: 0.7; margin-bottom: 6px; display: block;">Tindakan:</label>
+          <select id="rekap-action" class="custom-select">
+            <option value="download">Langsung Download</option>
+            <option value="save">Simpan ke Dasbor</option>
+          </select>
+        </div>
+      </div>
+      <p id="rekap-error-msg"
+        style="color: #ff4d4d; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; min-height: 18px;">
+      </p>
+      <div class="modal-actions" style="justify-content: space-between; margin-top: 16px;">
+        <button onclick="closeRekapModal()" class="btn-text" style="width: 40%;">Batal</button>
+        <button onclick="processRekap()" class="btn-primary" style="width: 55%;">Buat File</button>
+      </div>
 
-      <div class="modal-actions">
-        <button onclick="konfirmasiHapus()" class="btn-batal">Hapus</button>
-        <button onclick="tutupModalHapus()" class="btn-simpan">Batal</button>
+      <div
+        style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(128,128,128,0.2); text-align: center;">
+        <button onclick="openDeleteMonthModal()" class="btn-text"
+          style="color: #ff4d4d; font-size: 13px; width: 100%;">Hapus Semua Transaksi Bulan Ini</button>
       </div>
     </div>
   </div>
 
-  <div class="fab-container">
-    <div class="fab-options" id="fabOptions">
-      <button class="fab-btn fab-expense" onclick="bukaModalTransaksi('out')" title="Pengeluaran">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"
-          stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-      </button>
-      <button class="fab-btn fab-income" onclick="bukaModalTransaksi('in')" title="Pemasukan">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"
-          stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-      </button>
-    </div>
-    <button class="fab-main" id="fabMain" onclick="toggleFab()">
-      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19"></line>
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-      </svg>
-    </button>
-  </div>
-
-  <div id="modalTransaksi" class="modal-overlay" style="display: none;">
+  <div id="modal-delete-month" class="modal hidden">
     <div class="modal-content">
-      <h3 id="judulTransaksi">Transaksi Baru</h3>
-
-      <label style="display:block; margin-top:15px; font-size:14px;">Pilih Kantong:</label>
-      <select id="pilihKantong" class="modal-input" style="appearance: auto; cursor: pointer;"></select>
-
-      <label style="display:block; margin-top:10px; font-size:14px;">Nominal:</label>
-      <input type="number" id="inputNominalTransaksi" class="modal-input" placeholder="0">
-
-      <label style="display:block; margin-top:10px; font-size:14px;">Keterangan (Opsional):</label>
-      <input type="text" id="inputKeteranganTransaksi" class="modal-input" placeholder="Misal: Beli makan siang">
-
-      <div class="modal-actions" style="margin-top:20px;">
-        <button onclick="simpanTransaksi()" class="btn-simpan">Simpan</button>
-        <button onclick="tutupModalTransaksi()" class="btn-batal">Batal</button>
+      <h3 style="text-align: center; margin-bottom: 12px;">Bersihkan Riwayat?</h3>
+      <p style="text-align: center; opacity: 0.7; font-size: 14px; margin-bottom: 24px;">Yakin ingin menghapus semua
+        riwayat transaksi di bulan ini? <br><br><b>Catatan:</b> Ini hanya membersihkan daftar riwayat, saldo kantong
+        Anda tidak akan berubah.</p>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button onclick="closeDeleteMonthModal()" class="btn-text" style="width: 40%;">Batal</button>
+        <button onclick="confirmDeleteMonth()" class="btn-primary" style="width: 55%; background-color: #ff4d4d;">Ya,
+          Hapus</button>
       </div>
     </div>
   </div>
